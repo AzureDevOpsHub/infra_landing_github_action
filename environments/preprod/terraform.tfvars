@@ -7,6 +7,15 @@ rgs = {
       managed_by  = "terraform"
     }
   }
+ "qa_rg_01" = {
+    rg_name  = "rg-qa-eastus-01"
+    location = "East US"
+    tags = {
+      environment = "qa"
+      managed_by  = "terraform"
+    }
+  }
+
 }
 
 vnet_name = {
