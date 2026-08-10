@@ -1,0 +1,83 @@
+name: Terraform PR Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'environments/preprod/**'
+      - 'modules/**'
+      - '.github/workflows/terraform-pr.yml'
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  TF_WORKING_DIR: environments/preprod
+
+jobs:
+
+  terraform-pr:
+    name: Terraform PR Plan
+    runs-on: self-hosted
+
+    steps:
+
+      # --------------------------------
+      # 1. Checkout Repository
+      # --------------------------------
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+
+      # --------------------------------
+      # 2. Azure Login using OIDC
+      # --------------------------------
+      - name: Azure Login - OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+
+      # --------------------------------
+      # 3. Setup Terraform
+      # --------------------------------
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.2
+
+
+      # --------------------------------
+      # 4. Terraform Format Check
+      # --------------------------------
+      - name: Terraform Format Check
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform fmt -check -recursive
+
+
+      # --------------------------------
+      # 5. Terraform Init
+      # --------------------------------
+      - name: Terraform Init
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform init
+
+
+      # --------------------------------
+      # 6. Terraform Validate
+      # --------------------------------
+      - name: Terraform Validate
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform validate
+
+
+      # --------------------------------
+      # 7. Terraform Plan
+      # --------------------------------
+      - name: Terraform Plan
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform plan
