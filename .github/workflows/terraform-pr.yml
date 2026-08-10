@@ -20,7 +20,7 @@ jobs:
 
   terraform-pr:
     name: Terraform PR Plan
-    runs-on: self-hosted
+    runs-on:  ubuntu-latest
 
     steps:
 
