@@ -20,7 +20,7 @@ jobs:
 
   terraform-pr:
     name: Terraform PR Plan
-    runs-on: ubuntu-latest
+    runs-on:  ubuntu-latest
 
     steps:
 
