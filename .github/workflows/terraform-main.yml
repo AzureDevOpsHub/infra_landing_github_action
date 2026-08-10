@@ -109,9 +109,6 @@ jobs:
 
     runs-on: self-hosted
 
-    environment:
-      name: production
-
     steps:
 
       # ----------------------------------------
